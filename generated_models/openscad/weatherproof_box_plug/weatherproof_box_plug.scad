@@ -16,17 +16,22 @@
 /* [Part] */
 part        = "cable_plug";  // [cable_plug, plug, washer]
 
+/* [Hub size] */
+// "1/2": standard 1/2" hub, thread 0.840" (21.3 mm) across, 1" head.
+// "3/4": thread 1.050" (26.7 mm) across, about 1" -- use this if the hole in your box measures ~1".
+hub         = "1/2";         // [1/2, 3/4]
+
 /* [Overall size] */
-head_d      = 25.4;          // head diameter, 1"
+head_d      = hub == "3/4" ? 31.75 : 25.4;   // head diameter: 1-1/4" or 1"
 total_h     = 6.35;          // overall thickness, 1/4"
 head_h      = 2.0;           // head thickness (the rest is thread)
 head_chamf  = 0.5;           // chamfer on the head's outer edges
-grip_notches = 16;           // finger/plier grip notches around the head (0 = none)
+grip_notches = hub == "3/4" ? 20 : 16;     // finger/plier grip notches around the head (0 = none)
 grip_r      = 1.0;           // radius of each grip notch
 
 /* [Thread] */
 pitch       = 25.4 / 14;     // 14 TPI
-major_d     = 21.34;         // 1/2" NPT major diameter at the head end (0.840")
+major_d     = hub == "3/4" ? 26.67 : 21.34;  // NPT major diameter at the head end (1.050" or 0.840")
 taper       = true;          // NPT taper 1:16 on diameter (false = straight)
 fit         = 0.25;          // radial clearance for printing: raise if it binds, lower if loose
 lead_in     = 0.8;           // 45 deg chamfer at the thread tip
@@ -35,7 +40,7 @@ lead_in     = 0.8;           // 45 deg chamfer at the thread tip
 cable_w     = 10;            // cable width (14/3 NM is about 10 mm)
 cable_t     = 5;             // cable thickness (about 5 mm)
 cable_clear = 0.6;           // extra slot size around the cable (total, both sides)
-disc_r      = 6.5;           // radius of the rotating disc
+disc_r      = hub == "3/4" ? 8 : 6.5;        // radius of the rotating disc
 ridge_depth = 0.7;           // how far the triangular ridge sticks out of the disc
 ridge_angle = 30;            // flank angle from vertical (<= 30 so nothing sags)
 gap         = 0.3;           // print-in-place clearance between disc and plug
