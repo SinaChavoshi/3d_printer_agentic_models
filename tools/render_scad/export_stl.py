@@ -39,6 +39,12 @@ PARTS: dict[str, list[tuple[str, dict[str, str]]]] = {
         ("window_exhaust_adapter_left_male.stl", {"print_selection": "1"}),
         ("window_exhaust_adapter_right_female.stl", {"print_selection": "2"}),
     ],
+    # Closure plug: print-in-place cable version, solid version and TPU washer.
+    "weatherproof_box_plug/weatherproof_box_plug.scad": [
+        ("weatherproof_box_plug_cable_pass_through.stl", {"part": '"cable_plug"'}),
+        ("weatherproof_box_plug_solid.stl", {"part": '"plug"'}),
+        ("weatherproof_box_plug_washer_tpu.stl", {"part": '"washer"'}),
+    ],
     # Four-colour kit: one plate per filament colour.
     "race_car_kit/race_car_kit.scad": [
         ("race_car_kit_body.stl", {"print_part": "1"}),
