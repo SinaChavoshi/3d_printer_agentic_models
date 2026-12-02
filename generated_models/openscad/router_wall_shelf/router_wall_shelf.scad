@@ -5,7 +5,7 @@
 //
 // The router stands in a cup with a curved wall round the back and sides. The wall runs all
 // the way up the wall plate, and its top edge slopes in one straight line down to the floor,
-// blending into it 45 degrees past the router's sides. It braces the shelf against the wall
+// blending into it 30 degrees past the router's sides. It braces the shelf against the wall
 // plate over its whole width and height, stops the router tipping, and wraps far enough round
 // that the opening at the front is narrower than the router, so it can't slide off.
 // A cable slot on each side, right at the wall, runs under the curved wall and through the
@@ -13,8 +13,8 @@
 //
 // Printing: the model is laid out for printing with the wall side flat on the bed, no
 // supports. No surface overhangs more than 30 degrees from vertical:
-//   * the inside of the curved wall leans outwards where it wraps round to the front, by
-//     just enough to stay within 30 degrees, which is what lets it blend into the floor;
+//   * the curved wall blends into the floor exactly where its inside would start to
+//     overhang (30 degrees past the sides), so it keeps its full thickness to the end;
 //   * the top edge of the wall slopes upwards;
 //   * the floor opening and the cable slots are pointed, with 30 degree sides;
 //   * the screw holes point straight up.
@@ -32,13 +32,14 @@ floor_t     = 5;       // shelf floor thickness
 wall_t      = 3.5;     // curved wall thickness
 back_full   = true;    // run the curved wall all the way up the wall plate
 back_h_min  = 60;      // ... otherwise its height at the wall plate
-meet_angle  = 45;      // where the wall's top edge meets the floor, degrees past the router's sides
+meet_angle  = 29;      // where the wall's top edge meets the floor, degrees past the router's sides
+                       // (30 max: further round, the inside of the wall would overhang when printed)
 
 /* [Cable slots] */
 cable_side  = "both";  // [both, left, right, none]
-slot_w      = 30;      // width of each slot along the wall
+slot_w      = 28;      // width of each slot along the wall
 slot_h      = 18;      // height of the tunnel under the curved wall, above the floor
-slot_x      = 30;      // distance of each slot's centre from the centre line
+slot_x      = 23;      // distance of each slot's centre from the centre line
 
 /* [Floor opening] */
 hole_r      = 28;      // radius of the round end of the opening in the floor (0 = solid floor)
@@ -57,7 +58,7 @@ corner_r    = 8;       // rounding of the plate's top corners
 screw_d     = 4.5;     // screw shank hole
 screw_head_d = 9;      // countersink diameter at the plate face; a slightly wider bore runs
                        // through the curved wall in front of it, for the screw and screwdriver
-screw_x     = 38;      // distance of each hole from the centre line
+screw_x     = 22;      // distance of each hole from the centre line
 screw_low_z = 74;      // height of the lower pair of holes
 screw_high_z = 98;     // height of the upper pair of holes
 
@@ -95,24 +96,6 @@ module pointed(base_w, y0) {
     polygon([[-base_w / 2, y0], [base_w / 2, y0], [0, y0 + base_w / 2 / tan(max_overhang)]]);
 }
 
-// The space the router stands in. Round the back and sides its wall is vertical; towards the
-// front, where the inside of a vertical wall would overhang the bed by more than max_overhang,
-// it leans outwards by just enough (beta) to stay within the limit. Each direction is a
-// straight line from the floor upwards, so two rings of points describe it exactly.
-function lean(a) = let(s = sin(max_overhang - 1.5), f = sin(a)) f > s ? acos(s / f) : 0;
-module router_space() {
-    n = 4 * $fn; top = back_h + 2; b = floor_t - 0.5;   // fine steps, and every outline corner is one of them
-    ring = function(z, k) [for (i = [0 : n - 1]) let(a = 360 * i / n, r = r_in + k * tan(lean(a)))
-        [r * cos(a), cy + r * sin(a), z]];
-    pts = concat(ring(b, 0), ring(floor_t, 0), ring(top, top - floor_t));
-    faces = concat(
-        [[for (i = [0 : n - 1]) i]],                         // bottom
-        [[for (i = [n - 1 : -1 : 0]) 2 * n + i]],            // top
-        [for (l = [0, 1], i = [0 : n - 1]) let(j = (i + 1) % n)
-            [l * n + i, (l + 1) * n + i, (l + 1) * n + j, l * n + j]]);
-    polyhedron(pts, faces, convexity = 4);
-}
-
 module walls() {   // curved wall and corners, plus the floor
     linear_extrude(floor_t) footprint();
     difference() {
@@ -122,7 +105,7 @@ module walls() {   // curved wall and corners, plus the floor
                 polygon([[-1, -1], [-1, back_h], [plate_t, back_h], [y_meet, floor_t],
                          [cy + r_out + 1, floor_t], [cy + r_out + 1, -1]]);
         }
-        router_space();
+        translate([0, cy, floor_t - 0.5]) cylinder(r = r_in, h = back_h);   // the space the router stands in
     }
 }
 
@@ -169,10 +152,14 @@ else shelf();
 grip_y = y_meet - 8 * (y_meet - plate_t) / (back_h - floor_t);
 grip_w = 2 * sqrt(r_in * r_in - pow(grip_y - cy, 2));
 echo(str("Wall height beside the router: ", wall_top(cy) - floor_t, " mm; front opening ", grip_w, " mm wide"));
+assert(meet_angle <= max_overhang, "meet_angle over 30 deg: the inside of the wall would overhang when printed");
 assert(grip_w < unit_d - 5, "The front opening is too wide to hold the router: raise meet_angle or back_h");
 assert(hole_r == 0 || unit_d / 2 - (hole_tip - cy) >= 10, "Floor opening leaves less than 10 mm of floor under the front of the router");
 assert(hole_r == 0 || unit_d / 2 - (hole_r - hole_shift) >= 25, "Floor opening leaves less than 25 mm of floor under the back and sides of the router");
-assert(slot_x - slot_w / 2 > 5 && slot_x + slot_w / 2 < plate_w / 2, "Cable slots must sit between the centre and the plate's edges");
+// Keep the cable slots and screw bores inside the corners behind the router, so they don't
+// break out through the sides of the corners where they join the wall plate.
+assert(slot_x - slot_w / 2 > 5 && slot_x + slot_w / 2 < foot_half - 1, "Cable slots break out through the side of the shelf: move them inwards or narrow them");
+assert(screw_x + (screw_head_d + 1) / 2 < foot_half - 1, "Screw bores break out through the side of the shelf: move screw_x inwards");
 assert(screw_low_z - screw_head_d / 2 > floor_t + slot_h + 3, "Lower screw holes are too close to the shelf");
 assert(screw_high_z + screw_head_d / 2 + 3 < plate_h, "Upper screw holes are too close to the top of the plate");
 assert(screw_x + screw_head_d / 2 + 3 < plate_w / 2, "Screw holes are too close to the plate's side edges");
