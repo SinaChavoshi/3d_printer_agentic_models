@@ -9,7 +9,7 @@ A compact, support-free wall shelf for a round, tower-style mesh router. It is s
 
 - **Flush to the wall:** the router stands right against the wall plate, so the shelf sticks out only 140 mm, no further than the router itself.
 - **Holds the router:** the router stands in a C-shaped cup that wraps 236° round its base with 1.5 mm of clearance. The opening at the front is 116 mm wide, narrower than the router, so it can't slide off forwards. A 15 mm lip at the sides stops it sliding sideways.
-- **Curved back wall:** at the back the lip rises into a curved wall that runs all the way up the wall plate (102 mm). It wraps the back of the router and slopes down to the lip's ends past the router's sides, where it is still 49 mm tall. It braces the shelf against the wall plate over its whole width and height. Its tall sides also help stop the router tipping forwards or sideways.
+- **Curved back wall:** at the back the lip rises into a curved wall that runs all the way up the wall plate (102 mm). It wraps the back of the router and slopes down to the lip's ends past the router's sides, where it is still 46 mm tall. It braces the shelf against the wall plate over its whole width and height. Its tall sides also help stop the router tipping forwards or sideways.
 - **Light:** a teardrop-shaped opening in the floor saves plastic. The router still rests on at least 14 mm of floor at the front and 30 mm at the back and sides. The corners behind the router are trimmed to the least material that still prints without support.
 - **Cables:** turn the router so its ports face left or right. The cables pass over the low side lip and hang straight down beside the shelf.
 
@@ -25,7 +25,7 @@ Size on the bed: 138 × 110 mm footprint, 140 mm tall. PETG (or PLA), 4+ walls, 
 ![Print orientation: wall plate on the bed](on_bed.png)
 
 ### Mounting
-Four countersunk holes take #8 or 4 mm wood screws. You reach them through 10 mm bores in the curved wall, so use a screwdriver at least 75 mm long. In drywall use wall anchors, or screw into a stud. Fit the screws before putting the router in.
+Four countersunk holes take #8 or 4 mm wood screws. You reach them through 10 mm bores in the curved wall, so any screwdriver with a shaft longer than 20 mm will reach. In drywall use wall anchors, or screw into a stud. Fit the screws before putting the router in.
 
 ## Download
 
